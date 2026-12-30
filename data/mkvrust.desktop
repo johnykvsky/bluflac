@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=mkvrust
+GenericName=Disc Audio Ripper
+Comment=Rip lossless audio from Blu-ray, DVD and DVD-Audio to FLAC
+Exec=mkvrust gui %f
+Icon=mkvrust
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupWMClass=mkvrust

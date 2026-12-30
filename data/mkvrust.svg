@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3350"/>
+      <stop offset="1" stop-color="#141828"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fe3ff"/>
+      <stop offset="0.5" stop-color="#3f8cff"/>
+      <stop offset="1" stop-color="#7a4dff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#back)"/>
+  <!-- The disc, with its hole and a band of light. -->
+  <circle cx="64" cy="54" r="42" fill="url(#disc)"/>
+  <path d="M64 54 34.300 24.300A42 42 0 0 1 53.130 13.430Z" fill="#fff" opacity=".35"/>
+  <path d="M64 54 93.700 83.700A42 42 0 0 1 74.870 94.570Z" fill="#fff" opacity=".2"/>
+  <circle cx="64" cy="54" r="15" fill="#fff" opacity=".35"/>
+  <circle cx="64" cy="54" r="8" fill="#1f2539"/>
+  <!-- The sound that comes out of it, with a dark edge against the disc. -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M24 90v4M40 83v18M56 75v34M72 82v20M88 73v38M104 87v10" stroke="#1a1f33" stroke-width="16"/>
+    <path d="M24 90v4M40 83v18M56 75v34M72 82v20M88 73v38M104 87v10" stroke="#ffb43a" stroke-width="9"/>
+  </g>
+</svg>
