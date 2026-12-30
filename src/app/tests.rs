@@ -131,7 +131,7 @@ fn the_version_is_on_the_screen() {
     screenshot(&mut window, "empty.png");
     assert!(
         window
-            .query_by_label(concat!("bluflac ", env!("CARGO_PKG_VERSION")))
+            .query_by_label(concat!("v", env!("CARGO_PKG_VERSION")))
             .is_some()
     );
 }

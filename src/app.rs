@@ -565,7 +565,6 @@ impl App {
                     ui.add(Label::new(RichText::new(name.to_string_lossy()).strong()).truncate())
                         .on_hover_text(path.display().to_string());
                 }
-                ui.weak(concat!("bluflac ", env!("CARGO_PKG_VERSION")));
             });
         });
         ui.add_space(2.0);
@@ -739,7 +738,7 @@ impl App {
             .show(ui, |ui| ui.label(text));
     }
 
-    /// Where the files go at the left, what happens at the right.
+    /// Where the files go at the left, what happens and the version at the right.
     fn status(&self, ui: &mut Ui) {
         let saved = self.report.as_ref().filter(|r| r.folder.is_dir());
         let (what, folder) = match (&self.rip, saved) {
@@ -757,6 +756,9 @@ impl App {
                 }
             },
             |ui| {
+                // This side is filled from the right.
+                ui.weak(concat!("v", env!("CARGO_PKG_VERSION")));
+                ui.separator();
                 if let Some(rip) = &self.rip {
                     let count = self.album.as_ref().map_or(0, |a| a.tracks.len());
                     let progress = match rip.checked.or(rip.measured) {
