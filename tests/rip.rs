@@ -176,7 +176,7 @@ fn write_disc(root: &Path, clips: &[Clip], coding: u8, format: u8, marks: &[(u16
     fs::write(root.join("BDMV/PLAYLIST/00001.mpls"), &mpls).unwrap();
 
     // ffmpeg only opens discs that have a title of 3 minutes or more. This longer
-    // one has lossy audio, so mkvrust must not choose it.
+    // one has lossy audio, so bluflac must not choose it.
     let out_time = clips[0].in_time + 45_000 * 300;
     let coding_at = mpls.windows(5).position(|w| w == &attributes[1..]).unwrap();
     mpls[coding_at] = 0x81;
@@ -199,8 +199,8 @@ fn write_disc(root: &Path, clips: &[Clip], coding: u8, format: u8, marks: &[(u16
     fs::write(root.join("BDMV/MovieObject.bdmv"), movie).unwrap();
 }
 
-fn mkvrust(args: &[&str], dir: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_mkvrust"))
+fn bluflac(args: &[&str], dir: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_bluflac"))
         .args(args)
         .current_dir(dir)
         // Not the user's own.
@@ -210,7 +210,7 @@ fn mkvrust(args: &[&str], dir: &Path) -> Output {
 }
 
 fn rip_ok(args: &[&str], dir: &Path) {
-    let out = mkvrust(args, dir);
+    let out = bluflac(args, dir);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success() && stderr.is_empty(), "{stderr}");
 }
@@ -281,7 +281,7 @@ fn stereo_lpcm_is_cut_at_the_exact_sample() {
     }
 
     // A second run must not touch the files.
-    let again = mkvrust(&["rip", ".", "-o", "out", "--names", "names"], dir);
+    let again = bluflac(&["rip", ".", "-o", "out", "--names", "names"], dir);
     assert!(!again.status.success());
     assert!(String::from_utf8_lossy(&again.stderr).contains("already exists"));
 }
@@ -313,7 +313,7 @@ fn surround_keeps_every_channel_and_its_speaker() {
     let clip = clip(dir, &pcm, 6, LPCM);
     write_disc(dir, &[clip], 0x80, 6, &[(0, 0)]);
     // Only stereo is chosen without asking.
-    let out = mkvrust(&["rip", "."], dir);
+    let out = bluflac(&["rip", "."], dir);
     assert!(String::from_utf8_lossy(&out.stderr).contains("--audio"));
     rip_ok(
         &["rip", ".", "--title", "1", "--audio", "1", "--album", "X"],
@@ -392,7 +392,7 @@ fn a_hole_in_the_audio_is_an_error() {
         packet[4..8].copy_from_slice(&[0x47, 0x1f, 0xff, 0x10]);
     }
     write_disc(dir, &[clip], 0x80, 3, &[(0, 0)]);
-    let out = mkvrust(&["rip", ".", "-o", "out"], dir);
+    let out = bluflac(&["rip", ".", "-o", "out"], dir);
     assert!(!out.status.success());
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(stderr.contains("of audio is missing"), "{stderr}");
@@ -409,7 +409,7 @@ fn audio_that_ends_early_is_fine_only_when_it_is_a_moment() {
         clip.out_time += 45_000 * seconds;
         write_disc(dir, &[clip], 0x80, 3, &[(0, 0)]);
         let folder = format!("out{seconds}");
-        let out = mkvrust(&["rip", ".", "-o", &folder], dir);
+        let out = bluflac(&["rip", ".", "-o", &folder], dir);
         assert_eq!(out.status.success(), fine);
         assert!(tracks(&dir.join(folder)).concat() == pcm);
     }
@@ -434,14 +434,14 @@ fn spekrust_adds_its_results_to_the_info_file() {
     write_disc(dir, &[clip], 0x80, 3, &[(0, 0), (0, 90_000), (0, 180_000)]);
     // Not installed: only the config knows it. The flag is not needed then.
     fs::create_dir(dir.join("config")).unwrap();
-    fs::create_dir(dir.join("config/mkvrust")).unwrap();
+    fs::create_dir(dir.join("config/bluflac")).unwrap();
     let program = dir.join("my spekrust");
     let config = format!("spekrust_enabled = true\nspekrust_path = {program:?}\n");
-    fs::write(dir.join("config/mkvrust/config.toml"), config).unwrap();
+    fs::write(dir.join("config/bluflac/config.toml"), config).unwrap();
     let rip = |script: &str, out: &str| {
         fs::write(&program, script).unwrap();
         run("chmod", &["+x", "my spekrust"], dir);
-        let done = mkvrust(&["rip", ".", "-o", out], dir);
+        let done = bluflac(&["rip", ".", "-o", out], dir);
         assert!(done.status.success(), "{done:?}");
         let info = fs::read_to_string(dir.join(out).join("info.txt")).unwrap();
         (info, String::from_utf8(done.stdout).unwrap())
@@ -566,7 +566,7 @@ fn uncompressed_dvd_audio_is_bit_exact() {
 
     // ffmpeg cannot decode 20 bits.
     write_dvd_audio(dir, &pcm, 1, &[360_000]);
-    let out = mkvrust(&["list", "."], dir);
+    let out = bluflac(&["list", "."], dir);
     let said = String::from_utf8_lossy(&out.stdout) + String::from_utf8_lossy(&out.stderr);
     assert!(said.contains("20-bit is not supported"), "{said}");
 }
@@ -599,7 +599,7 @@ fn an_mkv_file_is_ripped_like_a_disc() {
     let url = format!("file:{file}");
     args.push(&url);
     run("ffmpeg", &args, dir);
-    let out = mkvrust(&["list", file], dir);
+    let out = bluflac(&["list", file], dir);
     let said = String::from_utf8_lossy(&out.stdout);
     assert_eq!(said.matches(" 5.1 ").count(), 3, "{said}");
     for audio in ["1", "2"] {
@@ -616,7 +616,7 @@ fn an_mkv_file_is_ripped_like_a_disc() {
     rip_ok(&["rip", file, "-a", "3", "-t", "1", "-o", "copy"], dir);
     assert!(dir.join("copy/The - Band - Album (AC-3 5.1).mka").exists());
 
-    let out = mkvrust(&["list", "pcm"], dir);
+    let out = bluflac(&["list", "pcm"], dir);
     let said = String::from_utf8_lossy(&out.stderr);
     assert!(
         said.contains("neither a disc image nor an MKV file"),
@@ -661,7 +661,7 @@ fn cover_and_replaygain_do_not_change_the_audio() {
     assert!(info.contains("ReplayGain: -"), "{info}");
 
     fs::write(
-        dir.join("config/mkvrust/config.toml"),
+        dir.join("config/bluflac/config.toml"),
         "replaygain = false\n",
     )
     .unwrap();
@@ -738,7 +738,7 @@ fn a_video_keeps_picture_and_sound() {
     let info = fs::read_to_string(dir.join("out/Live.txt")).unwrap();
     assert!(info.contains("Video:      MPEG-2, 320×240\n"), "{info}");
 
-    let out = mkvrust(&["rip", ".", "-a", "1,2"], dir);
+    let out = bluflac(&["rip", ".", "-a", "1,2"], dir);
     assert!(!out.status.success());
 }
 

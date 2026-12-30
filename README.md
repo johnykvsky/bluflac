@@ -1,10 +1,10 @@
-# mkvrust
+# bluflac
 
 Saves the audio of Blu-ray, DVD and DVD-Audio discs without losing anything: lossless audio
 becomes FLAC, Dolby Atmos and lossy audio are copied untouched. Concerts can keep their picture.
 
-[![CI](https://github.com/johnykvsky/mkvrust/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/mkvrust/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjohnykvsky%2Fmkvrust%2Fmain%2FCargo.toml&query=%24.package.version&prefix=v&label=version&color=brightgreen)
+[![CI](https://github.com/johnykvsky/bluflac/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/johnykvsky/bluflac/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjohnykvsky%2Fbluflac%2Fmain%2FCargo.toml&query=%24.package.version&prefix=v&label=version&color=brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Rust 1.95+](https://img.shields.io/badge/rust-1.95%2B-orange)
 ![Platform: Linux](https://img.shields.io/badge/platform-Linux-lightgrey)
@@ -35,7 +35,7 @@ What works with which disc, and what does not: [Supported formats](#supported-fo
 
 ## Install
 
-mkvrust needs these programs to run:
+bluflac needs these programs to run:
 
 - `ffmpeg` and `ffprobe`, version 7.1 or newer, built with libbluray, libdvdnav and libdvdread.
   LPCM on DVD-Audio needs version 9.1. Tested with 9.1.
@@ -54,12 +54,12 @@ ffmpeg -hide_banner -protocols | grep bluray     # Blu-rays
 
 ### Download
 
-[Releases](https://github.com/johnykvsky/mkvrust/releases) have a build for x86-64, made on
+[Releases](https://github.com/johnykvsky/bluflac/releases) have a build for x86-64, made on
 Ubuntu 24.04: it needs glibc 2.39 or newer, and OpenGL. To install it for the current user,
 with `~/.local/bin` in your `PATH`:
 
 ```sh
-tar -xzf mkvrust-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+tar -xzf bluflac-*-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 update-desktop-database ~/.local/share/applications
 ```
 
@@ -68,8 +68,8 @@ update-desktop-database ~/.local/share/applications
 Needs [Rust](https://rustup.rs) 1.95 or newer.
 
 ```sh
-git clone https://github.com/johnykvsky/mkvrust.git
-cd mkvrust
+git clone https://github.com/johnykvsky/bluflac.git
+cd bluflac
 make build
 make install      # to ~/.local, with a menu entry and icon
 ```
@@ -105,11 +105,11 @@ finished tracks, "Show files" opens the folder.
 
 
 ```sh
-mkvrust list disc.iso                          # titles and audio tracks
-mkvrust rip disc.iso                           # the best stereo track, to "./Artist - Album"
-mkvrust rip disc.iso --title 2 --audio 1       # numbers from `mkvrust list`
-mkvrust rip disc.iso --artist "Artist" --album "Album" --date 2013 --names tracks.txt
-mkvrust gui disc.iso                           # open the window with this disc
+bluflac list disc.iso                          # titles and audio tracks
+bluflac rip disc.iso                           # the best stereo track, to "./Artist - Album"
+bluflac rip disc.iso --title 2 --audio 1       # numbers from `bluflac list`
+bluflac rip disc.iso --artist "Artist" --album "Album" --date 2013 --names tracks.txt
+bluflac gui disc.iso                           # open the window with this disc
 ```
 
 | Option of `rip` | Meaning |
@@ -123,7 +123,7 @@ mkvrust gui disc.iso                           # open the window with this disc
 | `--cover FILE` | picture for the album, or `none` |
 | `--check` | let spekrust check the FLAC files, also if the config does not say so |
 
-`mkvrust list --all` also shows titles shorter than a minute.
+`bluflac list --all` also shows titles shorter than a minute.
 
 ## Save a concert as video
 
@@ -131,8 +131,8 @@ mkvrust gui disc.iso                           # open the window with this disc
 and a folder. In a terminal:
 
 ```sh
-mkvrust rip disc.iso --title 1 --video               # with the best stereo
-mkvrust rip disc.iso --title 1 --video --audio 1,3   # numbers from `mkvrust list`
+bluflac rip disc.iso --title 1 --video               # with the best stereo
+bluflac rip disc.iso --title 1 --video --audio 1,3   # numbers from `bluflac list`
 ```
 
 You get one file, `Artist - Album.mkv`, and a text file with the details. In it are:
@@ -163,7 +163,7 @@ Good to know:
 | DVD-Audio | yes | yes, with `AUDIO_TS` |
 
 MKV and MKA files (`.mkv`, `.mka`) work like a disc with one title. This helps with discs that
-mkvrust cannot open itself: programs such as [MakeMKV](https://www.makemkv.com) can save them as MKV
+bluflac cannot open itself: programs such as [MakeMKV](https://www.makemkv.com) can save them as MKV
 files first. Chapters become tracks, and their names become track names. A file without chapters
 becomes one track.
 
@@ -186,7 +186,7 @@ becomes one track.
 
 **FLAC** means one file per track, with the same samples, sample rate and bit depth as on the
 disc: mono, stereo and surround up to 7.1, up to 24 bits and 192 kHz. Nothing is ever mixed
-down by mkvrust.
+down by bluflac.
 
 **Untouched copy** means the original stream, bit for bit, in one `.mka` file with chapters for
 the whole title. Many players and receivers can play it. There are two reasons not to use FLAC:
@@ -198,7 +198,7 @@ the whole title. Many players and receivers can play it. There are two reasons n
 
 A TrueHD Atmos track has a ready-made stereo version inside, for equipment with two speakers. It is
 listed as "From Atmos" and becomes FLAC, in a folder of its own: `Artist - Album (Atmos stereo)`.
-mkvrust does not mix anything, it saves exactly what the decoder returns for two speakers.
+bluflac does not mix anything, it saves exactly what the decoder returns for two speakers.
 
 - It has the whole song: all channels but the subwoofer (LFE), folded into left and right.
 - It is not the whole Atmos mix: nothing comes from behind or above any more. Only the untouched copy
@@ -211,10 +211,10 @@ mkvrust does not mix anything, it saves exactly what the decoder returns for two
 | What | Why |
 |---|---|
 | LPCM on DVD-Audio with 20 bits, or with different sample rates for front and rear | ffmpeg cannot decode it. If the disc also has a `VIDEO_TS` part, that can be ripped instead. |
-| Copy-protected DVD-Audio | mkvrust cannot decrypt it |
+| Copy-protected DVD-Audio | bluflac cannot decrypt it |
 | Blu-rays without any title of 3 minutes or more | ffmpeg does not open them |
 | HD DVD | not directly, but an MKV file made from it should work |
-| SACD, audio CD | other kinds of discs, mkvrust is not made for them |
+| SACD, audio CD | other kinds of discs, bluflac is not made for them |
 | The AC-3 version inside a TrueHD track | a lossy copy of the same music for old players, so it is not listed |
 | Cutting Atmos, DTS:X and lossy audio into tracks | these streams cannot be cut exactly at track borders, so each title stays one file |
 
@@ -227,12 +227,12 @@ These should work, but no real disc has been tried:
 - MKV files made by MakeMKV: tested only with files that ffmpeg made from real discs
 - 7.1 surround without Atmos
 - Real drives
-- Protected Blu-rays and DVDs. mkvrust does not decrypt anything itself: ffmpeg uses libdvdcss for
+- Protected Blu-rays and DVDs. bluflac does not decrypt anything itself: ffmpeg uses libdvdcss for
   DVDs, and libaacs with a key for Blu-rays, if they are installed.
 
 ## Cover
 
-The cover is at the left of the artist. mkvrust looks for it in this order:
+The cover is at the left of the artist. bluflac looks for it in this order:
 
 1. A front cover next to the disc, such as `cover.jpg`, `front.jpg`, `folder.jpg` or
    `Scans/Front Cover.jpg`. For an image, only its own folder and folders like `Scans` or `Covers` in
@@ -249,7 +249,7 @@ Some albums are much louder than others. ReplayGain tags tell a player how much 
 should play a track or a whole album. **They do not change the sound:** the FLAC files stay lossless, and
 players that do not know the tags ignore them.
 
-mkvrust writes ReplayGain 2.0 tags (-18 LUFS, sample peak) into FLAC files. Copied audio (`.mka`) and
+bluflac writes ReplayGain 2.0 tags (-18 LUFS, sample peak) into FLAC files. Copied audio (`.mka`) and
 video get none. To turn it off, set `replaygain = false` in the [config](#config).
 
 ## The info file
@@ -288,16 +288,16 @@ Album dynamic range: DR12
 Details:
   6  The sound ends at 21.6 kHz (64 dB drop), although 192 kHz files reach 96 kHz. It was probably upsampled.
 
-Made with mkvrust 0.0.1
+Made with bluflac 0.0.1
 ```
 
-"Check" is mkvrust's own check for missing audio. If a rip was stopped or audio is missing, there is
+"Check" is bluflac's own check for missing audio. If a rip was stopped or audio is missing, there is
 no info file.
 
 ## Check with spekrust
 
 [spekrust](https://github.com/johnykvsky/spekrust) finds fake lossless music and measures dynamics.
-mkvrust can start it after each rip to FLAC and add the results to `info.txt`: the dynamic range (DR)
+bluflac can start it after each rip to FLAC and add the results to `info.txt`: the dynamic range (DR)
 of the album, and DR, loudness (LUFS), peak and verdict of each track. The window shows a summary.
 
 This is optional and off at first. To use it:
@@ -307,7 +307,7 @@ This is optional and off at first. To use it:
    `spekrust_enabled = true` there.
 3. If spekrust is not in `PATH` or `~/.local/bin`, also write down where it is:
    `spekrust_path = "~/apps/spekrust"`.
-4. Start mkvrust again. Below the audio tracks there is now a box "Check with spekrust". It is
+4. Start bluflac again. Below the audio tracks there is now a box "Check with spekrust". It is
    ticked. Clear it to skip the check.
 
 In a terminal, `--check` turns it on for one rip.
@@ -323,7 +323,7 @@ If spekrust fails or is stopped, the rip is still complete. Copied audio (`.mka`
 
 ## Config
 
-`~/.config/mkvrust/config.toml` is created on the first start, with a comment for every setting.
+`~/.config/bluflac/config.toml` is created on the first start, with a comment for every setting.
 "Config" in the toolbar opens its folder. Edits apply at the next start.
 
 | Setting | Default | Meaning |
@@ -342,7 +342,7 @@ If spekrust fails or is stopped, the rip is still complete. Copied audio (`.mka`
 
 ## Under the hood
 
-mkvrust runs these programs in the background:
+bluflac runs these programs in the background:
 
 | Program | What it does here |
 |---|---|
@@ -354,7 +354,7 @@ mkvrust runs these programs in the background:
 
 No MKV programs are needed: ffmpeg writes the `.mka` and `.mkv` files itself, so neither MKVToolNix nor
 MakeMKV is used. Reading the disc tables and cutting the tracks at the exact sample is
-mkvrust's own code.
+bluflac's own code.
 
 ## Development
 
@@ -362,7 +362,7 @@ mkvrust's own code.
 |---|---|
 | `make` | lists all commands |
 | `make run` | builds and opens the window; `make run DISC=disc.iso` opens a disc |
-| `make build` | builds the optimised program, `target/release/mkvrust` |
+| `make build` | builds the optimised program, `target/release/bluflac` |
 | `make test` | runs all tests |
 | `make lint` | checks formatting and common mistakes |
 | `make check` | lint and test, the same as on GitHub. Do this before a push |
@@ -372,7 +372,7 @@ mkvrust's own code.
 | `make clean` | deletes the build files |
 
 The tests need ffmpeg 9.1 and 7-Zip. They make small discs with ffmpeg, rip them and compare every
-sample. To test the window with a real disc: `MKVRUST_DISC=/path/to/disc cargo test real_disc`.
+sample. To test the window with a real disc: `BLUFLAC_DISC=/path/to/disc cargo test real_disc`.
 
 A release is started by hand: raise the version in `Cargo.toml`, run `make check`, push, then use
 Actions > Release > Run workflow on GitHub. It keeps the last three releases and deletes older ones.

@@ -217,7 +217,7 @@ pub fn rip(job: &Job, cancel: &AtomicBool, report: &mut dyn FnMut(Event)) -> Res
         if let (Action::Flac, Some(program)) = (action, job.spekrust) {
             text += &format!("\n{}", check(program, folder, &names, cancel, report));
         }
-        text += concat!("\nMade with mkvrust ", env!("CARGO_PKG_VERSION"), "\n");
+        text += concat!("\nMade with bluflac ", env!("CARGO_PKG_VERSION"), "\n");
         if let Err(e) = fs::write(&info, text) {
             // The audio is fine, so this is no reason to fail.
             report(Event::Warning(format!(

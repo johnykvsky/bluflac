@@ -1,5 +1,5 @@
 //! Uses the window like a person would. No display is needed.
-//! Set `MKVRUST_SCREENSHOTS` to a folder to get pictures.
+//! Set `BLUFLAC_SCREENSHOTS` to a folder to get pictures.
 
 use super::*;
 use crate::disc::{Audio, Kind, TICKS_PER_SECOND, Video};
@@ -118,7 +118,7 @@ fn ripping(window: &mut Window) -> Sender<Message> {
 }
 
 fn screenshot(window: &mut Window, name: &str) {
-    if let Some(folder) = std::env::var_os("MKVRUST_SCREENSHOTS") {
+    if let Some(folder) = std::env::var_os("BLUFLAC_SCREENSHOTS") {
         let image = window.render().unwrap();
         image.save(Path::new(&folder).join(name)).unwrap();
     }
@@ -131,7 +131,7 @@ fn the_version_is_on_the_screen() {
     screenshot(&mut window, "empty.png");
     assert!(
         window
-            .query_by_label(concat!("mkvrust ", env!("CARGO_PKG_VERSION")))
+            .query_by_label(concat!("bluflac ", env!("CARGO_PKG_VERSION")))
             .is_some()
     );
 }
@@ -521,11 +521,11 @@ fn the_music_folder_is_read_from_the_desktop() {
     assert_eq!(parse(""), None);
 }
 
-/// Set `MKVRUST_DISC` to a disc with at least two tracks to run this one.
+/// Set `BLUFLAC_DISC` to a disc with at least two tracks to run this one.
 #[test]
 fn a_real_disc_can_be_ripped_and_stopped() {
-    let Some(disc) = std::env::var_os("MKVRUST_DISC") else {
-        eprintln!("skipped: MKVRUST_DISC is not set");
+    let Some(disc) = std::env::var_os("BLUFLAC_DISC") else {
+        eprintln!("skipped: BLUFLAC_DISC is not set");
         return;
     };
     let output = tempfile::tempdir().unwrap();

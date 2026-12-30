@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::{env, str};
 
 /// Every setting with its default.
-const TEMPLATE: &str = r#"# Settings of mkvrust. Edits apply at the next start.
+const TEMPLATE: &str = r#"# Settings of bluflac. Edits apply at the next start.
 
 # Let spekrust check the FLAC files after each rip and add the results to info.txt.
 # The window then has a box to skip it.
@@ -72,7 +72,7 @@ fn read(path: &Path) -> Result<Config, String> {
     {
         match create(path) {
             Ok(()) => return Ok(Config::default()),
-            // Another mkvrust was faster.
+            // Another bluflac was faster.
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => text = fs::read_to_string(path),
             Err(e) => return Err(e.to_string()),
         }

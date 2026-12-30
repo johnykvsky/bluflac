@@ -371,7 +371,7 @@ impl App {
                     self.opening = false;
                     self.rip = None;
                     self.quit_after_rip = false;
-                    self.problem("Something went wrong inside mkvrust.".into());
+                    self.problem("Something went wrong inside bluflac.".into());
                 }
             }
         }
@@ -565,7 +565,7 @@ impl App {
                     ui.add(Label::new(RichText::new(name.to_string_lossy()).strong()).truncate())
                         .on_hover_text(path.display().to_string());
                 }
-                ui.weak(concat!("mkvrust ", env!("CARGO_PKG_VERSION")));
+                ui.weak(concat!("bluflac ", env!("CARGO_PKG_VERSION")));
             });
         });
         ui.add_space(2.0);

@@ -21,7 +21,7 @@ use std::sync::atomic::AtomicBool;
 
 /// Also the name of the .desktop file and its StartupWMClass, so that desktops
 /// find the icon.
-const APP_ID: &str = "mkvrust";
+const APP_ID: &str = "bluflac";
 
 /// Rip lossless stereo from Blu-ray, DVD and DVD-Audio to one FLAC file per track.
 ///
@@ -119,7 +119,7 @@ fn main() -> ExitCode {
 
 fn gui(disc: Option<PathBuf>) -> Result<()> {
     // For X11. Wayland takes the icon from the .desktop file.
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../data/mkvrust.png"))
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../data/bluflac.png"))
         .context("the icon is damaged")?;
     let folder = config::folder(APP_ID);
     let (config, problem) = config::load(&folder);
@@ -234,11 +234,11 @@ fn run_rip(
         Some(n) => n.checked_sub(1).and_then(|i| disc.titles.get(i)),
         None => disc.titles.get(disc.best_title()),
     };
-    let title = title.context("no such title, see `mkvrust list`")?;
+    let title = title.context("no such title, see `bluflac list`")?;
     let mut chosen = Vec::new();
     for n in audio {
         let i = n.checked_sub(1).filter(|i| *i < title.audio.len());
-        chosen.push(i.with_context(|| format!("no audio {n}, see `mkvrust list`"))?);
+        chosen.push(i.with_context(|| format!("no audio {n}, see `bluflac list`"))?);
     }
     if video {
         ensure!(title.video.is_some(), "this title has no picture");
@@ -258,7 +258,7 @@ fn run_rip(
         }
     }
     let audio = chosen.first().map(|i| &title.audio[*i]).context(
-        "no such audio, or no lossless stereo. See `mkvrust list`, then use --title and --audio",
+        "no such audio, or no lossless stereo. See `bluflac list`, then use --title and --audio",
     )?;
     let names = match names {
         Some(file) => std::fs::read_to_string(&file)

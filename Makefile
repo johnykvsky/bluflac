@@ -1,7 +1,7 @@
 # Installs for the current user by default. For everyone:
 #   make build && sudo make install PREFIX=/usr/local
 PREFIX ?= $(HOME)/.local
-BIN     = target/release/mkvrust
+BIN     = target/release/bluflac
 SHARE   = $(DESTDIR)$(PREFIX)/share
 
 .DEFAULT_GOAL := help
@@ -25,7 +25,7 @@ lint: ## Check formatting and common mistakes
 
 # Only needed after a change to the icon.
 icon: ## Draw the window icon from the SVG (needs rsvg-convert)
-	rsvg-convert -w 128 -h 128 data/mkvrust.svg -o data/mkvrust.png
+	rsvg-convert -w 128 -h 128 data/bluflac.svg -o data/bluflac.png
 
 fmt: ## Format the code
 	cargo fmt --all
@@ -35,15 +35,15 @@ check: lint test ## What CI runs: do this before a push
 # Doesn't build by itself, so that "sudo make install" never runs cargo as root.
 install: ## Install the built app, menu entry and icon
 	@test -x $(BIN) || { echo "Run 'make build' first."; exit 1; }
-	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/bin/mkvrust"
-	install -Dm644 data/mkvrust.svg "$(SHARE)/icons/hicolor/scalable/apps/mkvrust.svg"
+	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/bin/bluflac"
+	install -Dm644 data/bluflac.svg "$(SHARE)/icons/hicolor/scalable/apps/bluflac.svg"
 	install -d "$(SHARE)/applications"
-	sed 's|^Exec=mkvrust|Exec=$(PREFIX)/bin/mkvrust|' data/mkvrust.desktop > "$(SHARE)/applications/mkvrust.desktop"
+	sed 's|^Exec=bluflac|Exec=$(PREFIX)/bin/bluflac|' data/bluflac.desktop > "$(SHARE)/applications/bluflac.desktop"
 	@$(MAKE) --no-print-directory refresh
 
 uninstall: ## Remove what install added (the config is kept)
-	rm -f "$(DESTDIR)$(PREFIX)/bin/mkvrust" "$(SHARE)/applications/mkvrust.desktop" \
-	  "$(SHARE)/icons/hicolor/scalable/apps/mkvrust.svg"
+	rm -f "$(DESTDIR)$(PREFIX)/bin/bluflac" "$(SHARE)/applications/bluflac.desktop" \
+	  "$(SHARE)/icons/hicolor/scalable/apps/bluflac.svg"
 	@$(MAKE) --no-print-directory refresh
 
 # Tells the desktop about the change. Skipped for staged installs. An icon cache

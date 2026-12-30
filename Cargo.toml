@@ -1,11 +1,11 @@
 [package]
-name = "mkvrust"
+name = "bluflac"
 version = "0.0.1"
 edition = "2024"
 rust-version = "1.95"
 description = "Rip lossless audio from Blu-ray, DVD and DVD-Audio to FLAC"
 license = "MIT"
-repository = "https://github.com/johnykvsky/mkvrust"
+repository = "https://github.com/johnykvsky/bluflac"
 publish = false
 
 [dependencies]
