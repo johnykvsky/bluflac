@@ -14,7 +14,8 @@ becomes FLAC, Dolby Atmos and lossy audio are copied untouched. Concerts can kee
 
 [Features](#features) · [Install](#install) · [Usage](#usage) ·
 [Concerts as video](#save-a-concert-as-video) · [Supported formats](#supported-formats) ·
-[Config](#config) · [Limits](#limits) · [Development](#development)
+[Check with spekrust](#check-with-spekrust) · [Config](#config) · [Limits](#limits) ·
+[Development](#development)
 
 ## Features
 
@@ -39,6 +40,9 @@ mkvrust needs these programs to run:
 - `ffmpeg` and `ffprobe`, version 7.1 or newer, built with libbluray, libdvdnav and libdvdread.
   LPCM on DVD-Audio needs version 9.1. Tested with 9.1.
 - `7z` (7-Zip) for Blu-ray images
+
+Optional: [spekrust](https://github.com/johnykvsky/spekrust) checks the finished FLAC files, see
+[Check with spekrust](#check-with-spekrust).
 
 On Arch, Manjaro and CachyOS: `sudo pacman -S ffmpeg 7zip`. Other systems may have an older ffmpeg.
 Yours can open the discs if both commands print a line:
