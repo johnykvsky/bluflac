@@ -4,7 +4,7 @@ use crate::config::Config;
 use crate::cover::{self, Cover};
 use crate::disc::{Action, Audio, Disc, Title, clock};
 use crate::rip::{self, Event, Job, Outcome, Tags};
-use crate::spekrust;
+use crate::spekinfo;
 use anyhow::Result;
 use eframe::egui::{
     self, Align, Align2, Button, CentralPanel, Checkbox, Color32, ColorImage, Context,
@@ -137,7 +137,7 @@ struct Rip {
     done: usize,
     /// How many tracks have a known loudness, once it is measured.
     measured: Option<usize>,
-    /// How many tracks spekrust has checked, once it is running.
+    /// How many tracks spekinfo has checked, once it is running.
     checked: Option<usize>,
 }
 
@@ -158,8 +158,8 @@ impl Report {
 pub struct App {
     ctx: Context,
     config_folder: PathBuf,
-    /// Where spekrust is, or why it cannot be used. `None` if it is not enabled.
-    spekrust: Option<Result<PathBuf, String>>,
+    /// Where spekinfo is, or why it cannot be used. `None` if it is not enabled.
+    spekinfo: Option<Result<PathBuf, String>>,
     replaygain: bool,
     /// The box in the audio panel.
     wants_check: bool,
@@ -206,13 +206,13 @@ impl App {
             let grey = if style.visuals.dark_mode { 165 } else { 90 };
             style.visuals.weak_text_color = Some(Color32::from_gray(grey));
         });
-        let spekrust = config
-            .spekrust_enabled
-            .then(|| spekrust::find(&config.spekrust_path).map_err(|e| e.to_string()));
+        let spekinfo = config
+            .spekinfo_enabled
+            .then(|| spekinfo::find(&config.spekinfo_path).map_err(|e| e.to_string()));
         let mut app = Self {
             ctx: ctx.clone(),
             config_folder,
-            spekrust,
+            spekinfo,
             replaygain: config.replaygain,
             wants_check: true,
             album: None,
@@ -331,7 +331,7 @@ impl App {
             measured: None,
             checked: None,
         });
-        let spekrust = match &self.spekrust {
+        let spekinfo = match &self.spekinfo {
             Some(Ok(program)) if self.wants_check => Some(program.clone()),
             _ => None,
         };
@@ -346,7 +346,7 @@ impl App {
                 video: video.as_deref(),
                 folder: &folder,
                 tags: &tags,
-                spekrust: spekrust.as_deref(),
+                spekinfo: spekinfo.as_deref(),
                 cover: cover.as_ref(),
                 replaygain,
             };
@@ -570,22 +570,22 @@ impl App {
         ui.add_space(2.0);
     }
 
-    /// Below the audio tracks, if spekrust is enabled in the config.
+    /// Below the audio tracks, if spekinfo is enabled in the config.
     fn check_box(&mut self, ui: &mut Ui) {
-        let Some(spekrust) = &self.spekrust else {
+        let Some(spekinfo) = &self.spekinfo else {
             return;
         };
         let is_flac = self.album.as_ref().and_then(Album::action) == Some(Action::Flac);
-        let usable = self.is_idle() && spekrust.is_ok() && is_flac;
+        let usable = self.is_idle() && spekinfo.is_ok() && is_flac;
         ui.add_space(4.0);
-        let mut ticked = self.wants_check && spekrust.is_ok() && is_flac;
+        let mut ticked = self.wants_check && spekinfo.is_ok() && is_flac;
         let answer = ui
-            .add_enabled(usable, Checkbox::new(&mut ticked, "Check with spekrust"))
+            .add_enabled(usable, Checkbox::new(&mut ticked, "Check with spekinfo"))
             .on_hover_text(
                 "After the rip, measure the dynamic range and look for fake lossless music. \
                  The results are added to info.txt",
             );
-        if let Err(why) = spekrust {
+        if let Err(why) = spekinfo {
             ui.small(why);
         } else if !is_flac {
             answer.on_disabled_hover_text("Only FLAC files can be checked");
@@ -648,7 +648,7 @@ impl App {
 
     fn audio(&mut self, ui: &mut Ui) {
         let idle = self.is_idle();
-        if self.album.is_some() && self.spekrust.is_some() {
+        if self.album.is_some() && self.spekinfo.is_some() {
             Panel::bottom("check")
                 .frame(Frame::NONE)
                 .show(ui, |ui| self.check_box(ui));

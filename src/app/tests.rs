@@ -452,15 +452,15 @@ fn the_result_and_its_warnings_are_shown() {
 }
 
 #[test]
-fn the_check_can_be_skipped_if_spekrust_is_enabled() {
-    const BOX: &str = "Check with spekrust";
+fn the_check_can_be_skipped_if_spekinfo_is_enabled() {
+    const BOX: &str = "Check with spekinfo";
     let mut window = with_disc();
     assert!(window.query_by_label("Config").is_some());
     assert!(window.query_by_label(BOX).is_none());
 
-    app(&mut window).spekrust = Some(Ok("/nowhere/spekrust".into()));
+    app(&mut window).spekinfo = Some(Ok("/nowhere/spekinfo".into()));
     window.run_steps(3);
-    screenshot(&mut window, "spekrust.png");
+    screenshot(&mut window, "spekinfo.png");
     window.get_by_label(BOX).click();
     window.run_steps(3);
     assert!(!app(&mut window).wants_check);
@@ -474,22 +474,22 @@ fn the_check_can_be_skipped_if_spekrust_is_enabled() {
     let is_disabled = window.get_by_label(BOX).accesskit_node().is_disabled();
     assert!(is_disabled && app(&mut window).wants_check);
 
-    app(&mut window).spekrust = Some(Err("spekrust is not there".into()));
+    app(&mut window).spekinfo = Some(Err("spekinfo is not there".into()));
     window.run_steps(3);
-    screenshot(&mut window, "no-spekrust.png");
-    assert!(window.query_by_label("spekrust is not there").is_some());
+    screenshot(&mut window, "no-spekinfo.png");
+    assert!(window.query_by_label("spekinfo is not there").is_some());
 }
 
 #[test]
 fn the_check_shows_its_progress_and_result() {
     let mut window = with_disc();
-    app(&mut window).spekrust = Some(Ok("/nowhere/spekrust".into()));
+    app(&mut window).spekinfo = Some(Ok("/nowhere/spekinfo".into()));
     let thread = ripping(&mut window);
     thread.send(Message::Rip(Event::Checked(2))).unwrap();
     window.run_steps(3);
     screenshot(&mut window, "checking.png");
     assert_eq!(app(&mut window).rip.as_ref().unwrap().checked, Some(2));
-    let note = "spekrust: album DR9. Looks lossless: 3.";
+    let note = "spekinfo: album DR9. Looks lossless: 3.";
     thread.send(Message::Rip(Event::Note(note.into()))).unwrap();
     thread.send(Message::Ripped(Ok(Outcome::Done))).unwrap();
     window.run_steps(3);

@@ -8,7 +8,7 @@ mod iso;
 mod loudness;
 mod mpls;
 mod rip;
-mod spekrust;
+mod spekinfo;
 
 use anyhow::{Context, Result, anyhow, ensure};
 use clap::{Parser, Subcommand};
@@ -81,7 +81,7 @@ enum Command {
         /// picture from the disc]
         #[arg(long, value_name = "FILE")]
         cover: Option<PathBuf>,
-        /// Let spekrust check the FLAC files, also if the config does not say so
+        /// Let spekinfo check the FLAC files, also if the config does not say so
         #[arg(long)]
         check: bool,
     },
@@ -219,8 +219,8 @@ fn run_rip(
     if let Some(problem) = problem {
         eprintln!("warning: the config cannot be used: {problem}");
     }
-    let spekrust = if check || config.spekrust_enabled {
-        Some(spekrust::find(&config.spekrust_path)?)
+    let spekinfo = if check || config.spekinfo_enabled {
+        Some(spekinfo::find(&config.spekinfo_path)?)
     } else {
         None
     };
@@ -292,7 +292,7 @@ fn run_rip(
         println!("{}", title.audio[*i].facts().join(" ").trim_end());
     }
     let mut print = |event| match event {
-        Event::Checked(0) => println!("Checking with spekrust…"),
+        Event::Checked(0) => println!("Checking with spekinfo…"),
         Event::Measured(0) => println!("Measuring the loudness…"),
         Event::Progress(_) | Event::Checked(_) | Event::Measured(_) => {}
         Event::TrackDone {
@@ -316,7 +316,7 @@ fn run_rip(
         video: video.then_some(&chosen),
         folder: &output,
         tags: &tags,
-        spekrust: spekrust.as_deref(),
+        spekinfo: spekinfo.as_deref(),
         cover: disc.cover.as_ref(),
         replaygain: config.replaygain,
     };

@@ -10,14 +10,14 @@ use std::{env, str};
 /// Every setting with its default.
 const TEMPLATE: &str = r#"# Settings of bluflac. Edits apply at the next start.
 
-# Let spekrust check the FLAC files after each rip and add the results to info.txt.
+# Let spekinfo check the FLAC files after each rip and add the results to info.txt.
 # The window then has a box to skip it.
-# spekrust: https://github.com/johnykvsky/spekrust
-spekrust_enabled = false
+# spekinfo: https://github.com/johnykvsky/spekinfo
+spekinfo_enabled = false
 
-# Where the spekrust program is, for example "~/apps/spekrust". It does not have to be
+# Where the spekinfo program is, for example "~/apps/spekinfo". It does not have to be
 # installed. Empty: look in PATH and in ~/.local/bin.
-spekrust_path = ""
+spekinfo_path = ""
 
 # Write ReplayGain tags into FLAC files: players that know them play all albums equally
 # loud. The sound itself is not changed.
@@ -27,16 +27,16 @@ replaygain = true
 #[derive(Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
-    pub spekrust_enabled: bool,
-    pub spekrust_path: String,
+    pub spekinfo_enabled: bool,
+    pub spekinfo_path: String,
     pub replaygain: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
         Self {
-            spekrust_enabled: false,
-            spekrust_path: String::new(),
+            spekinfo_enabled: false,
+            spekinfo_path: String::new(),
             replaygain: true,
         }
     }
@@ -102,13 +102,13 @@ mod tests {
         assert_eq!(toml::from_str::<Config>(&text).unwrap(), Config::default());
         // Without a name here, a new setting would be missing in the text.
         let Config {
-            spekrust_enabled: _,
-            spekrust_path: _,
+            spekinfo_enabled: _,
+            spekinfo_path: _,
             replaygain: _,
         } = Config::default();
         for name in [
-            "spekrust_enabled = false",
-            "spekrust_path = \"\"",
+            "spekinfo_enabled = false",
+            "spekinfo_path = \"\"",
             "replaygain = true",
         ] {
             assert!(text.contains(name), "{name}");
@@ -119,10 +119,10 @@ mod tests {
     fn the_users_file_is_read_and_never_changed() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("config.toml");
-        fs::write(&path, "spekrust_enabled = true").unwrap();
-        assert!(load(dir.path()).0.spekrust_enabled);
+        fs::write(&path, "spekinfo_enabled = true").unwrap();
+        assert!(load(dir.path()).0.spekinfo_enabled);
 
-        for wrong in ["spekrust_enable = true", "oops"] {
+        for wrong in ["spekinfo_enable = true", "oops"] {
             fs::write(&path, wrong).unwrap();
             let (config, problem) = load(dir.path());
             assert_eq!(config, Config::default());

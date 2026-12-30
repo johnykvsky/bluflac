@@ -14,7 +14,7 @@ becomes FLAC, Dolby Atmos and lossy audio are copied untouched. Concerts can kee
 
 [Features](#features) · [Install](#install) · [Usage](#usage) ·
 [Concerts as video](#save-a-concert-as-video) · [Supported formats](#supported-formats) ·
-[Check with spekrust](#check-with-spekrust) · [Config](#config) · [Limits](#limits) ·
+[Check with spekinfo](#check-with-spekinfo) · [Config](#config) · [Limits](#limits) ·
 [Development](#development)
 
 ## Features
@@ -27,7 +27,7 @@ becomes FLAC, Dolby Atmos and lossy audio are copied untouched. Concerts can kee
 - Checks each rip for missing audio.
 - Writes a text file with the details of each rip.
 - Puts the front cover into the files, and ReplayGain tags for an even loudness.
-- Can let [spekrust](https://github.com/johnykvsky/spekrust) measure the dynamics of the FLAC
+- Can let [spekinfo](https://github.com/johnykvsky/spekinfo) measure the dynamics of the FLAC
   files and look for fake lossless music.
 - Works in a window or in a terminal.
 
@@ -41,8 +41,8 @@ bluflac needs these programs to run:
   LPCM on DVD-Audio needs version 9.1. Tested with 9.1.
 - `7z` (7-Zip) for Blu-ray images
 
-Optional: [spekrust](https://github.com/johnykvsky/spekrust) checks the finished FLAC files, see
-[Check with spekrust](#check-with-spekrust).
+Optional: [spekinfo](https://github.com/johnykvsky/spekinfo) checks the finished FLAC files, see
+[Check with spekinfo](#check-with-spekinfo).
 
 On Arch, Manjaro and CachyOS: `sudo pacman -S ffmpeg 7zip`. Other systems may have an older ffmpeg.
 Yours can open the discs if both commands print a line:
@@ -121,7 +121,7 @@ bluflac gui disc.iso                           # open the window with this disc
 | `--artist`, `--album`, `--date` | tags; artist and album come from the disc if it names them |
 | `--names FILE` | text file with one track name per line |
 | `--cover FILE` | picture for the album, or `none` |
-| `--check` | let spekrust check the FLAC files, also if the config does not say so |
+| `--check` | let spekinfo check the FLAC files, also if the config does not say so |
 
 `bluflac list --all` also shows titles shorter than a minute.
 
@@ -256,7 +256,7 @@ video get none. To turn it off, set `replaygain = false` in the [config](#config
 
 Each finished rip gets a text file: `info.txt` next to the FLAC files, or the name of the copy with
 `.txt` next to an `.mka` or `.mkv`. This is an example with a made-up album, and with the optional check by
-spekrust at the end. "…" stands for lines that were left out here:
+spekinfo at the end. "…" stands for lines that were left out here:
 
 ```
 Artist:     The Paper Lanterns
@@ -275,7 +275,7 @@ Tracks:
   2     3:47  Paper Boats
   …
 
-Checked with spekrust:
+Checked with spekinfo:
 Album dynamic range: DR12
 
         DR    LUFS  Peak dB  Verdict
@@ -294,20 +294,20 @@ Made with bluflac 0.0.1
 "Check" is bluflac's own check for missing audio. If a rip was stopped or audio is missing, there is
 no info file.
 
-## Check with spekrust
+## Check with spekinfo
 
-[spekrust](https://github.com/johnykvsky/spekrust) finds fake lossless music and measures dynamics.
+[spekinfo](https://github.com/johnykvsky/spekinfo) finds fake lossless music and measures dynamics.
 bluflac can start it after each rip to FLAC and add the results to `info.txt`: the dynamic range (DR)
 of the album, and DR, loudness (LUFS), peak and verdict of each track. The window shows a summary.
 
 This is optional and off at first. To use it:
 
-1. Get spekrust. It can be installed, or be just a program file in any folder.
+1. Get spekinfo. It can be installed, or be just a program file in any folder.
 2. Click "Config" in the toolbar: it opens the folder with [`config.toml`](#config). Set
-   `spekrust_enabled = true` there.
-3. If spekrust is not in `PATH` or `~/.local/bin`, also write down where it is:
-   `spekrust_path = "~/apps/spekrust"`.
-4. Start bluflac again. Below the audio tracks there is now a box "Check with spekrust". It is
+   `spekinfo_enabled = true` there.
+3. If spekinfo is not in `PATH` or `~/.local/bin`, also write down where it is:
+   `spekinfo_path = "~/apps/spekinfo"`.
+4. Start bluflac again. Below the audio tracks there is now a box "Check with spekinfo". It is
    ticked. Clear it to skip the check.
 
 In a terminal, `--check` turns it on for one rip.
@@ -319,7 +319,7 @@ In a terminal, `--check` turns it on for one rip.
 | Damaged | the file may be broken, shown as a warning |
 | Cannot tell | too short, too quiet or too heavily clipped |
 
-If spekrust fails or is stopped, the rip is still complete. Copied audio (`.mka`) is not checked.
+If spekinfo fails or is stopped, the rip is still complete. Copied audio (`.mka`) is not checked.
 
 ## Config
 
@@ -329,8 +329,8 @@ If spekrust fails or is stopped, the rip is still complete. Copied audio (`.mka`
 | Setting | Default | Meaning |
 |---|---|---|
 | `replaygain` | `true` | write ReplayGain tags into FLAC files |
-| `spekrust_enabled` | `false` | check the FLAC files after each rip, in the window and in a terminal |
-| `spekrust_path` | `""` | where the spekrust program is, starting with `/` or `~/`; empty: look in `PATH` and `~/.local/bin` |
+| `spekinfo_enabled` | `false` | check the FLAC files after each rip, in the window and in a terminal |
+| `spekinfo_path` | `""` | where the spekinfo program is, starting with `/` or `~/`; empty: look in `PATH` and `~/.local/bin` |
 
 ## Limits
 
@@ -350,7 +350,7 @@ bluflac runs these programs in the background:
 | [`ffmpeg`](https://ffmpeg.org) | decodes the audio, writes the FLAC files, copies Atmos and lossy audio into `.mka`, saves concerts as `.mkv` |
 | [`7z`](https://www.7-zip.org) (7-Zip) | reads the playlists inside Blu-ray images |
 | `xdg-open` | opens the folder with the finished files |
-| [`spekrust`](https://github.com/johnykvsky/spekrust), optional | checks the finished FLAC files |
+| [`spekinfo`](https://github.com/johnykvsky/spekinfo), optional | checks the finished FLAC files |
 
 No MKV programs are needed: ffmpeg writes the `.mka` and `.mkv` files itself, so neither MKVToolNix nor
 MakeMKV is used. Reading the disc tables and cutting the tracks at the exact sample is

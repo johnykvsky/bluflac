@@ -7,7 +7,7 @@ use crate::disc::TICKS_PER_SECOND;
 use crate::disc::{Action, Audio, Kind, Title, clock};
 use crate::ffmpeg::{self, Format, Picture, Start, Streams};
 use crate::loudness;
-use crate::spekrust;
+use crate::spekinfo;
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
@@ -37,7 +37,7 @@ pub struct Job<'a> {
     pub folder: &'a Path,
     pub tags: &'a Tags,
     /// The program that looks at the finished FLAC files.
-    pub spekrust: Option<&'a Path>,
+    pub spekinfo: Option<&'a Path>,
     pub cover: Option<&'a Cover>,
     /// Write ReplayGain tags into FLAC files.
     pub replaygain: bool,
@@ -55,7 +55,7 @@ pub enum Event {
     },
     /// The tracks are finished, the loudness of this many is known.
     Measured(usize),
-    /// The tracks are finished, spekrust has checked this many.
+    /// The tracks are finished, spekinfo has checked this many.
     Checked(usize),
     /// Good to know, nothing is wrong.
     Note(String),
@@ -214,7 +214,7 @@ pub fn rip(job: &Job, cancel: &AtomicBool, report: &mut dyn FnMut(Event)) -> Res
             String::new()
         };
         let mut text = info_text(job, action, &names, &remarks, gain);
-        if let (Action::Flac, Some(program)) = (action, job.spekrust) {
+        if let (Action::Flac, Some(program)) = (action, job.spekinfo) {
             text += &format!("\n{}", check(program, folder, &names, cancel, report));
         }
         text += concat!("\nMade with bluflac ", env!("CARGO_PKG_VERSION"), "\n");
@@ -287,7 +287,7 @@ fn add_gain(
     }
 }
 
-/// Lets spekrust look at the tracks. Returns its part of the info file. The rip is
+/// Lets spekinfo look at the tracks. Returns its part of the info file. The rip is
 /// complete, so whatever goes wrong here is only a remark.
 fn check(
     program: &Path,
@@ -297,7 +297,7 @@ fn check(
     report: &mut dyn FnMut(Event),
 ) -> String {
     let mut progress = |done| report(Event::Checked(done));
-    match spekrust::check(program, folder, &track_files(names), cancel, &mut progress) {
+    match spekinfo::check(program, folder, &track_files(names), cancel, &mut progress) {
         Ok(Some(findings)) => {
             let summary = findings.summary();
             report(if findings.has_damage() {
@@ -308,11 +308,11 @@ fn check(
             findings.table()
         }
         Ok(None) => {
-            report(Event::Note("The check with spekrust was stopped.".into()));
-            "The check with spekrust was stopped.\n".into()
+            report(Event::Note("The check with spekinfo was stopped.".into()));
+            "The check with spekinfo was stopped.\n".into()
         }
         Err(e) => {
-            let text = format!("spekrust could not check the files: {e:#}");
+            let text = format!("spekinfo could not check the files: {e:#}");
             report(Event::Warning(text.clone()));
             text + "\n"
         }

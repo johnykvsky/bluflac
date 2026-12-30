@@ -415,8 +415,8 @@ fn audio_that_ends_early_is_fine_only_when_it_is_a_moment() {
     }
 }
 
-/// Plays spekrust: the second track is suspicious, the third one cannot be checked.
-const SPEKRUST: &str = r#"#!/bin/sh
+/// Plays spekinfo: the second track is suspicious, the third one cannot be checked.
+const SPEKINFO: &str = r#"#!/bin/sh
 [ "$1 $2" = "--scan --json" ] || exit 9
 shift 2
 echo '{"file":"'"$2"'","report":{"verdict":"Suspicious","reasons":["Cut off."],"notes":["DR8: x"],"measured":{"dr":7.6,"lufs":-12.34,"peak_db":-0.5}}}'
@@ -426,7 +426,7 @@ exit 2
 "#;
 
 #[test]
-fn spekrust_adds_its_results_to_the_info_file() {
+fn spekinfo_adds_its_results_to_the_info_file() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path();
     let pcm = noise(RATE * 6, 2, 5);
@@ -435,18 +435,18 @@ fn spekrust_adds_its_results_to_the_info_file() {
     // Not installed: only the config knows it. The flag is not needed then.
     fs::create_dir(dir.join("config")).unwrap();
     fs::create_dir(dir.join("config/bluflac")).unwrap();
-    let program = dir.join("my spekrust");
-    let config = format!("spekrust_enabled = true\nspekrust_path = {program:?}\n");
+    let program = dir.join("my spekinfo");
+    let config = format!("spekinfo_enabled = true\nspekinfo_path = {program:?}\n");
     fs::write(dir.join("config/bluflac/config.toml"), config).unwrap();
     let rip = |script: &str, out: &str| {
         fs::write(&program, script).unwrap();
-        run("chmod", &["+x", "my spekrust"], dir);
+        run("chmod", &["+x", "my spekinfo"], dir);
         let done = bluflac(&["rip", ".", "-o", out], dir);
         assert!(done.status.success(), "{done:?}");
         let info = fs::read_to_string(dir.join(out).join("info.txt")).unwrap();
         (info, String::from_utf8(done.stdout).unwrap())
     };
-    let (info, said) = rip(SPEKRUST, "a");
+    let (info, said) = rip(SPEKINFO, "a");
     for part in [
         "Album dynamic range: DR10\n",
         "  1     12   -20.0        -  Looks lossless\n",
